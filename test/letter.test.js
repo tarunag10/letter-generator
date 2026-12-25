@@ -259,3 +259,62 @@ test('exposes current source-backed public guidance', () => {
   assert.ok(currentGuidance.some((item) => item.detail.includes('one month')));
   assert.ok(currentGuidance.every((item) => item.url.startsWith('https://')));
 });
+
+test('falls back to safe placeholders when recipient, name, or contact are empty', () => {
+  const letter = generateReasonableAdjustmentLetter({
+    recipient: '   ',
+    name: '',
+    contact: undefined,
+    organisationType: 'unknown-type'
+  });
+
+  assert.match(letter, /^Dear Sir or Madam,/);
+  assert.match(letter, /Yours faithfully,\nYour name$/);
+  assert.match(letter, /I would prefer correspondence by Your contact details\./);
+  assert.match(letter, /Examples that may be relevant for a university or college/);
+
+  const foi = generateFOIRequest({ recipient: ' ', name: '  ', contact: '' });
+  assert.match(foi, /^Dear Freedom of Information Officer,/);
+  assert.match(foi, /held by your organisation:/);
+});
+
+test('keeps plain-text special characters intact without HTML escaping or injection', () => {
+  const payload = '<script>alert("x")</script> & "quoted"';
+  const letter = generateReasonableAdjustmentLetter({
+    recipient: 'A & B <Team>',
+    issue: payload,
+    needs: payload,
+    name: 'A. <Student>'
+  });
+
+  assert.match(letter, /^Dear A & B <Team>,/);
+  assert.ok(letter.includes(payload));
+  assert.doesNotMatch(letter, /&amp;|&lt;|&gt;/);
+  assert.match(letter, /Yours faithfully,\nA\. <Student>$/);
+});
+
+test('encodes recipient, subject, and body in mailto links', () => {
+  const link = buildMailtoLink({
+    to: 'team+access@example.org',
+    subject: 'FOI: rates & bands',
+    body: 'Dear Team,\n\nLine one.'
+  });
+
+  assert.equal(
+    link,
+    'mailto:team%2Baccess%40example.org?subject=FOI%3A%20rates%20%26%20bands&body=Dear%20Team%2C%0A%0ALine%20one.'
+  );
+  assert.equal(
+    buildMailtoLink({ to: '', subject: '', body: '' }),
+    'mailto:?subject=Reasonable%20adjustment%20request&body='
+  );
+});
+
+test('ignores non-object draft payloads and trims blank fields', () => {
+  assert.deepEqual(parseDraftState('[1,2,3]'), {});
+  assert.deepEqual(parseDraftState('"text"'), {});
+  assert.deepEqual(parseDraftState(null), {});
+  assert.deepEqual(parseDraftState('{"recipient":"  Team  ","name":"   ","issue":42}'), {
+    recipient: 'Team'
+  });
+});
