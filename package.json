@@ -1,13 +1,21 @@
 {
   "name": "letter-generator",
   "version": "0.1.0",
+  "description": "Browser-only UK letter generator for reasonable-adjustment, FOI, subject access, and complaint follow-up letters.",
   "private": false,
   "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test",
-    "build": "node scripts/build-static.mjs && node scripts/check-static.mjs"
+    "lint": "node --check src/app.js && node --check src/letter.js && node --check src/theme.js && node --check src/ics.js && node --check src/readability.js && node --check src/evidence.js && node --check scripts/build-static.mjs && node --check scripts/check-static.mjs && node --check evals/run-evals.mjs",
+    "check": "node scripts/check-static.mjs",
+    "eval": "node evals/run-evals.mjs",
+    "build": "node scripts/build-static.mjs && node scripts/check-static.mjs",
+    "verify": "npm test && npm run lint && npm run check && npm run eval && npm run build"
   },
-  "license": "MIT",
   "devDependencies": {
     "jsdom": "^29.1.1"
   }

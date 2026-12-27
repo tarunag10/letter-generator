@@ -1,0 +1,48 @@
+name: Bug report
+description: Report something that is broken or misleading
+title: "bug: "
+labels: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please do not include real personal, medical, or financial data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open index.html
+        2. Choose request type ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 128 / Safari 17 / Chrome 126
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Letter generation
+        - Dates and deadlines
+        - Accessibility / keyboard
+        - Copy, download, print, or email
+        - Draft save / restore
+        - Styling / mobile layout
+        - Other
+  - type: textarea
+    id: notes
+    attributes:
+      label: Extra context
+      description: Screenshots, console errors, or the offending letter text (with any personal data removed).
