@@ -1,5 +1,18 @@
-// <app>/src/theme.js
-import { THEME_STORAGE_KEY, resolveInitialTheme, nextTheme } from '../../shared/theme/index.mjs';
+// Theme preference helpers shared by the Open Access UK mini-tools.
+// Kept self-contained so the repo runs without a parent monorepo's shared/ tree.
+
+export const THEME_STORAGE_KEY = 'open-access-uk:theme';
+
+const VALID = new Set(['light', 'dark']);
+
+export function resolveInitialTheme({ stored, prefersDark } = {}) {
+  if (VALID.has(stored)) return stored;
+  return prefersDark ? 'dark' : 'light';
+}
+
+export function nextTheme(current) {
+  return current === 'dark' ? 'light' : 'dark';
+}
 
 function readStored() {
   try {
@@ -26,7 +39,7 @@ function apply(theme, toggle) {
 }
 
 export function initTheme(toggleSelector = '#theme-toggle') {
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ?? false;
   const toggle = document.querySelector(toggleSelector);
   let theme = resolveInitialTheme({ stored: readStored(), prefersDark });
   apply(theme, toggle);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  addMonthsClamped,
   buildActionChecklist,
   buildExportMetadata,
   buildLocalActionPack,
@@ -9,6 +10,7 @@ import {
   buildRequestTypePlan,
   buildResponsePlan,
   currentGuidance,
+  findUnfilledTokens,
   formatDateForDisplay,
   generateFOIRequest,
   generateRequestLetter,
@@ -317,4 +319,69 @@ test('ignores non-object draft payloads and trims blank fields', () => {
   assert.deepEqual(parseDraftState('{"recipient":"  Team  ","name":"   ","issue":42}'), {
     recipient: 'Team'
   });
+});
+
+test('clamps SAR one-month deadlines to the last day of the target month', () => {
+  assert.equal(buildResponsePlan({ requestType: 'sar', sentDate: '2026-01-31' }).targetDate, '2026-02-28');
+  assert.equal(buildResponsePlan({ requestType: 'sar', sentDate: '2024-01-31' }).targetDate, '2024-02-29');
+  assert.equal(buildResponsePlan({ requestType: 'sar', sentDate: '2026-03-31' }).targetDate, '2026-04-30');
+  assert.equal(buildResponsePlan({ requestType: 'sar', sentDate: '2026-12-15' }).targetDate, '2027-01-15');
+  assert.equal(addMonthsClamped('2026-01-31', 1).toISOString().slice(0, 10), '2026-02-28');
+});
+
+test('complaint follow-up degrades gracefully when no sent date is supplied', () => {
+  const text = generateComplaintFollowUp({ issue: 'missed repairs', sentDate: '' });
+  assert.doesNotMatch(text, /No date set/);
+  assert.match(text, /I sent or raised this earlier/);
+});
+
+test('finds unfilled template tokens and generated letters contain none', () => {
+  assert.deepEqual(findUnfilledTokens('Dear {{ name }}, due [INSERT DATE]; see [1]'), [
+    '{{ name }}',
+    '[INSERT DATE]'
+  ]);
+  assert.deepEqual(findUnfilledTokens('Plain text [2026] and {braces}'), []);
+
+  const inputs = [
+    {},
+    { requestType: 'foi', recipient: 'FOI Team', issue: 'policy' },
+    { requestType: 'sar', recipient: 'DPO', issue: 'data' },
+    { requestType: 'complaint-follow-up', issue: 'repairs', sentDate: '2026-06-02' },
+    { organisationType: 'bank', issueType: 'banking', issue: 'statement format', name: 'T. Customer' }
+  ];
+  for (const input of inputs) {
+    const letter = generateRequestLetter(input);
+    assert.deepEqual(findUnfilledTokens(letter), []);
+    assert.doesNotMatch(letter, /\bundefined\b|\bnull\b|\[object Object\]/);
+    assert.doesNotMatch(letter, /Dear ,/);
+  }
+});
+
+test('caps export filenames and strips path characters', () => {
+  const metadata = buildExportMetadata({
+    organisationType: 'council',
+    issueType: 'premises',
+    issue: `${'A'.repeat(200)} /../../etc/passwd`
+  });
+  assert.match(metadata.filename, /^[a-z0-9-]+\.txt$/);
+  assert.ok(metadata.filename.length <= 110, metadata.filename);
+  assert.doesNotMatch(metadata.filename, /[\\/]|\.\./);
+});
+
+test('builds a handoff pack with the matching request letter and window', () => {
+  const pack = buildLetterHandoffPack({ requestType: 'foi', recipient: 'FOI Team', issue: 'policy' });
+  assert.equal(pack.title, 'Freedom of Information request handoff pack');
+  assert.match(pack.markdown, /^# Freedom of Information request handoff pack/m);
+  assert.match(pack.markdown, /Freedom of Information Act 2000/);
+  assert.match(pack.markdown, /Response window: 20 working days/);
+});
+
+test('preserves newlines in address and narrative fields', () => {
+  const text = generateReasonableAdjustmentLetter({
+    recipient: 'Admissions Team',
+    impact: 'Line one.\nLine two.',
+    needs: 'Adjustment one\nAdjustment two'
+  });
+  assert.match(text, /The barrier is:\nLine one\.\nLine two\./);
+  assert.match(text, /The adjustments I am requesting are:\nAdjustment one\nAdjustment two\n/);
 });

@@ -19,4 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run eval
       - run: npm run build

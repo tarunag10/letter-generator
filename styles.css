@@ -904,3 +904,139 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Letter generator overrides (after shared suite styles) ===== */
+.draft-checks {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+}
+
+.draft-checks[data-state='needs-attention'] {
+  border-left-color: var(--warning);
+}
+
+.draft-checks h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-1);
+}
+
+.draft-checks ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.draft-checks li {
+  margin: 0.25rem 0;
+}
+
+/* Header layout fix: these rules must come after the shared components.css
+   flex rules, otherwise the mobile grid is overridden. */
+@media (max-width: 880px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 10px 0;
+  }
+
+  .site-header .brand {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-header nav {
+    grid-column: 1 / -1;
+    gap: 0;
+    justify-content: flex-start;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+
+  .site-header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 0;
+  }
+
+  .site-header nav.is-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #theme-toggle {
+    width: auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    overflow: visible;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    white-space: normal;
+    font-size: 0.85rem;
+  }
+}
+
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .hero,
+  .gtm-strip,
+  .use-cases,
+  .footer-band,
+  .actions,
+  .guidance-card,
+  .draft-checks,
+  #status,
+  #deadline-tracker,
+  #tone-report,
+  #tool.grid > form.panel {
+    display: none !important;
+  }
+
+  main {
+    width: auto;
+    margin: 0;
+  }
+
+  #tool.grid,
+  #tool.grid > div {
+    display: block;
+    padding: 0;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .preview {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    font-size: 12pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  a[href]::after {
+    content: none;
+  }
+}

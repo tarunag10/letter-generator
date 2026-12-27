@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://letter-generator-psi.vercel.app/sitemap.xml

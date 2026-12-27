@@ -14,7 +14,13 @@ Thanks for helping make public-service tools easier to use.
 ## Pull request checklist
 
 - Run `npm test`.
+- Run `npm run lint`.
+- Run `npm run check` (static accessibility/CSP/CSS checks).
+- Run `npm run eval` (deterministic letter-output contracts).
 - Run `npm run build`.
 - Check keyboard-only navigation.
 - Avoid collecting personal data.
 - Include or update tests for every new organisation type, issue prompt, or generated-letter section.
+- Update `evals/cases/letters.json` (and `CHANGELOG.md`) when letter wording changes intentionally.
+
+All of the commands above are available together as `npm run verify`.

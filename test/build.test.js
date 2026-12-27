@@ -99,7 +99,17 @@ test('check-static passes on the committed index and fails when markers are miss
 
     writeFileSync(join(dir, 'index.html'), '<main><label for="x">X</label><div aria-live="polite"></div></main>');
     const passed = run('check-static.mjs', dir);
-    assert.equal(passed.status, 0, passed.stderr);
+    assert.equal(passed.status, 1, 'minimal page now needs lang, title, viewport and disclaimer');
+
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><html lang="en-GB"><head><title>T</title><meta name="viewport" content="width=device-width"><meta name="description" content="Not legal advice."></head><body><main><label for="x">X</label><input id="x"><div aria-live="polite"></div></main></body></html>');
+    const valid = run('check-static.mjs', dir);
+    assert.equal(valid.status, 0, valid.stderr);
+
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><html lang="en-GB"><head><title>T</title><meta name="viewport" content="width=device-width"><meta name="description" content="Not legal advice."></head><body><main><label for="x">X</label><input id="x"><input id="y"><div aria-label="Role-less" aria-live="polite"></div><div role="group" aria-label="Group"></div></main></body></html>');
+    const invalid = run('check-static.mjs', dir);
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /Form control #y has no label/);
+    assert.match(invalid.stderr, /aria-label on role-less div/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

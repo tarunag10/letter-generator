@@ -254,13 +254,15 @@ function sentenceList(items) {
   return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
-function slug(value, fallback = 'letter') {
+function slug(value, fallback = 'letter', maxLength = 60) {
   const text = clean(value, fallback)
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .replace(/-{2,}/g, '-');
+    .replace(/-{2,}/g, '-')
+    .slice(0, maxLength)
+    .replace(/-+$/g, '');
   return text || fallback;
 }
 
@@ -339,6 +341,30 @@ export function addWorkingDays(value, workingDays = 10) {
   return date;
 }
 
+// Add calendar months without rolling over into the following month
+// (31 January + one month is 28/29 February, not 2/3 March).
+export function addMonthsClamped(value, months = 1) {
+  const date = value instanceof Date ? new Date(value.getTime()) : parseLocalDate(value);
+  if (!date) return null;
+  const count = Number.isFinite(months) ? Math.trunc(months) : 0;
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + count);
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return date;
+}
+
+// Detect template tokens that were not replaced (e.g. "{{name}}" or "[INSERT DATE]").
+export function findUnfilledTokens(value) {
+  const text = typeof value === 'string' ? value : '';
+  const pattern = /\{\{\s*[^{}]+\s*\}\}|\[(?:INSERT|NAME|DATE|ADDRESS|CONTACT|REFERENCE|RECIPIENT)[^\]]*\]/gi;
+  const found = [];
+  let match;
+  while ((match = pattern.exec(text)) !== null) found.push(match[0]);
+  return unique(found);
+}
+
 export function buildResponsePlan(input = {}) {
   const requestType = clean(input.requestType, 'reasonable-adjustment');
   if (requestType === 'foi') {
@@ -364,8 +390,7 @@ export function buildResponsePlan(input = {}) {
 
   if (requestType === 'sar') {
     const sentDate = parseLocalDate(input.sentDate);
-    const target = sentDate ? new Date(sentDate.getTime()) : null;
-    if (target) target.setUTCMonth(target.getUTCMonth() + 1);
+    const target = addMonthsClamped(sentDate, 1);
     return {
       windowLabel: 'one month',
       sentDate: sentDate ? toLocalDateString(sentDate) : '',
@@ -479,14 +504,19 @@ export function buildLocalActionPack(input = {}) {
 }
 
 export function buildLetterHandoffPack(input = {}) {
-  const letter = generateReasonableAdjustmentLetter(input);
-  const responsePlan = buildResponsePlan(input);
+  const requestType = requestTypes[input.requestType] ? input.requestType : 'reasonable-adjustment';
+  const letter = generateRequestLetter({ ...input, requestType });
+  const responsePlan = buildResponsePlan({ ...input, requestType });
   const checklist = buildActionChecklist(input);
+  const title =
+    requestType === 'reasonable-adjustment'
+      ? 'Reasonable adjustment handoff pack'
+      : `${requestTypes[requestType].label} handoff pack`;
 
   return {
-    title: 'Reasonable adjustment handoff pack',
+    title,
     markdown: [
-      '# Reasonable adjustment handoff pack',
+      `# ${title}`,
       '',
       'Generated locally in the browser. Nothing was sent to a server.',
       '',
@@ -683,7 +713,11 @@ ${name}`;
 export function generateComplaintFollowUp(input = {}) {
   const recipient = clean(input.recipient, 'Complaints Team');
   const originalIssue = clean(input.issue, 'my previous request or complaint');
-  const sentDate = formatDateForDisplay(input.sentDate);
+  const sentValue = input.sentDate instanceof Date ? input.sentDate : parseLocalDate(input.sentDate);
+  const sentDate = sentValue ? formatDateForDisplay(sentValue) : '';
+  const sentSentence = sentDate
+    ? `I sent or raised this on ${sentDate}.`
+    : 'I sent or raised this earlier; my copy of the original request records the date.';
   const reference = clean(input.evidence, 'No reference number was provided.');
   const desiredAction = clean(input.needs, 'Please provide a written update, a target response date, and the next escalation route.');
   const name = clean(input.name, 'Your name');
@@ -693,7 +727,7 @@ export function generateComplaintFollowUp(input = {}) {
 
 Follow-up on previous request or complaint
 
-I am following up on ${originalIssue}. I sent or raised this on ${sentDate}.
+I am following up on ${originalIssue}. ${sentSentence}
 
 Reference or context:
 ${reference}

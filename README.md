@@ -31,3 +31,18 @@ Starter wording is informed by public guidance from GOV.UK, the Equality and Hum
 ## Safety note
 
 This project provides information and drafting support, not legal advice. Users should check deadlines, local rules, complaint routes, appeal windows, limitation periods, and professional advice where needed. Avoid entering full account numbers, medical records, or other unnecessary sensitive detail into examples you share publicly.
+
+## Development
+
+Requires Node 20 or newer. The site is plain HTML, CSS, and ES modules with no runtime dependencies; `jsdom` is only used by the test suite.
+
+```sh
+npm ci
+npm run verify   # test + lint + static checks + letter evals + build
+```
+
+- `npm test` — Node test runner suites (`test/`).
+- `npm run lint` — `node --check` syntax gate over source, scripts, and evals.
+- `npm run check` — static accessibility, ARIA, CSP-safe markup, import, and print-CSS checks.
+- `npm run eval` — deterministic golden letter-output evals (`evals/`).
+- `npm run build` — verifies the committed static bundle has no un-inlined shared imports.

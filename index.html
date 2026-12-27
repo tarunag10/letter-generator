@@ -1,8 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Free, browser-only UK letter generator for reasonable-adjustment requests, Freedom of Information requests, subject access requests, and complaint follow-ups. No account, no tracking, nothing sent to a server.">
+  <meta property="og:title" content="Public-Service Letter Generator">
+  <meta property="og:description" content="Draft UK reasonable-adjustment, FOI, subject access, and complaint follow-up letters locally in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://letter-generator-psi.vercel.app/">
+  <link rel="canonical" href="https://letter-generator-psi.vercel.app/">
   <title>Public-Service Letter Generator</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -30,7 +37,7 @@
           <a class="button secondary" href="https://github.com/tarunag10/letter-generator">View GitHub</a>
         </div>
       </div>
-      <div class="product-panel" aria-label="Letter generator product preview">
+      <div class="product-panel" role="img" aria-label="Letter generator product preview">
         <div class="mini-window">
           <span>FOI · SAR · adjustments · follow-up</span>
           <strong>Focused request with response plan</strong>
@@ -55,8 +62,13 @@
       </div>
     </section>
 
-    <section id="tool" class="grid" aria-label="Letter generator">
-      <form class="panel" aria-describedby="status">
+    <section id="tool" class="grid" aria-label="Letter generator" tabindex="-1">
+      <form class="panel" aria-label="Letter details" aria-describedby="status">
+        <section id="draft-checks" class="draft-checks" aria-labelledby="draft-checks-heading" data-state="ready">
+          <h2 id="draft-checks-heading">Before you send</h2>
+          <ul id="draft-checks-list" aria-live="polite"></ul>
+        </section>
+
         <label for="requestType">Request type</label>
         <select id="requestType" name="requestType"></select>
 
@@ -88,15 +100,15 @@
         <input id="sentDate" name="sentDate" type="date" value="2026-06-01">
 
         <label for="name">Your name</label>
-        <input id="name" name="name" value="A. Student">
+        <input id="name" name="name" value="A. Student" autocomplete="name">
 
         <label for="contact">Preferred contact details</label>
         <input id="contact" name="contact" value="email at a.student@example.com">
 
         <label for="email">Recipient email for draft</label>
-        <input id="email" name="email" type="email" value="access@example.org">
+        <input id="email" name="email" type="email" value="access@example.org" autocomplete="email">
 
-        <div class="actions" aria-label="Letter actions">
+        <div class="actions" role="group" aria-label="Letter actions">
           <button id="copyLetter" type="button">Copy</button>
           <button id="downloadLetter" type="button" class="secondary">Download .txt</button>
           <button id="printLetter" type="button" class="secondary">Print</button>
@@ -115,7 +127,7 @@
 
       <div>
         <article id="preview" class="preview" aria-label="Generated letter"></article>
-        <aside id="selected-guidance" class="card guidance-card" aria-live="polite"></aside>
+        <aside id="selected-guidance" class="card guidance-card" aria-label="Guidance for this request"></aside>
       </div>
     </section>
 
@@ -127,7 +139,7 @@
         <article class="card"><h3>Keep evidence</h3><p>Save a copy of the letter, replies, forms, booking references, screenshots, and dates of phone calls.</p></article>
       </div>
       <h2>Current public guidance</h2>
-      <div id="current-guidance" class="cards" aria-label="Current public guidance sources"></div>
+      <div id="current-guidance" class="cards" role="group" aria-label="Current public guidance sources"></div>
     </section>
 
     <section id="contribute" class="footer-band">

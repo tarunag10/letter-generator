@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "description": "Deterministic, offline letter-output contracts. No network or LLM calls.",
+  "cases": [
+    {
+      "name": "reasonable-adjustment-university-golden",
+      "input": {
+        "requestType": "reasonable-adjustment",
+        "recipient": "Admissions Team",
+        "organisationType": "university",
+        "issueType": "exams",
+        "issue": "exam arrangements for my June assessment",
+        "impact": "Timed exams without rest breaks make it harder for me to demonstrate my knowledge.",
+        "needs": "25% extra time and rest breaks",
+        "evidence": "I can provide existing disability-support evidence if proportionate.",
+        "deadline": "10 working days",
+        "sentDate": "2026-06-01",
+        "name": "A. Student",
+        "contact": "email at a.student@example.com"
+      },
+      "goldenLetter": "Dear Admissions Team,\n\nReasonable adjustment request: exam arrangements for my June assessment\n\nI am writing to request reasonable adjustments in connection with exam arrangements for my June assessment. Education providers should consider reasonable adjustments so disabled students are not disadvantaged in teaching, assessment, placements, admissions, or student services. The Equality Act 2010 duty is practical: the focus should be on removing or reducing the barrier, not on making the process more difficult for the disabled person.\n\nThe barrier is:\nTimed exams without rest breaks make it harder for me to demonstrate my knowledge.\n\nThe adjustments I am requesting are:\n25% extra time and rest breaks\n\nExamples that may be relevant for a university or college include exam adjustments, lecture materials in advance, recordings or captions, library support and step-free room allocation.\n\nFor context, this request relates to exams. Give the exam date, the assessment format, and any evidence already accepted by your school, university, or previous exam provider.\n\nI can provide existing disability-support evidence if proportionate.\n\nPlease confirm in writing:\n1. Whether you agree to each requested adjustment.\n2. If you do not agree, the specific reason and any alternative adjustment you propose.\n3. Who is responsible for putting the adjustments in place.\n4. How staff or decision-makers will be told so I do not have to repeat this request.\n5. Any deadline, evidence requirement, complaint route, appeal route, or named contact I should use.\n\nPlease confirm the adjustments, any evidence you require, and the named disability or student support contact handling this request.\n\nPlease respond within 10 working days. If the issue is urgent or linked to a dated appointment, exam, journey, interview, payment deadline, or hearing, please treat it as time-sensitive.\n\nI would prefer correspondence by email at a.student@example.com.\n\nYours faithfully,\nA. Student",
+      "expectFilename": "reasonable-adjustment-university-exams-exam-arrangements-for-my-june-assessment.txt",
+      "expectFilenamePattern": "^reasonable-adjustment-university-exams-[a-z0-9-]+\\.txt$",
+      "expectTitle": "Reasonable adjustment request for University or college",
+      "expectWindow": "10 working days",
+      "expectTargetDate": "15 June 2026",
+      "contains": [
+        "Dear Admissions Team,",
+        "Equality Act 2010",
+        "25% extra time and rest breaks",
+        "Please confirm in writing:",
+        "Yours faithfully,\nA. Student"
+      ],
+      "notContains": [
+        "No date set",
+        "undefined",
+        "Dear ,"
+      ],
+      "handoffContains": [
+        "# Reasonable adjustment handoff pack",
+        "Response window: 10 working days",
+        "Target follow-up date: 15 June 2026"
+      ]
+    },
+    {
+      "name": "foi-council-golden",
+      "input": {
+        "requestType": "foi",
+        "recipient": "FOI Team",
+        "organisationName": "Example Council",
+        "issueType": "communication",
+        "issue": "Housing repair policy documents from 2024 to 2026",
+        "needs": "Please email the documents.",
+        "sentDate": "2026-06-01",
+        "name": "A. Resident",
+        "contact": "email at resident@example.com"
+      },
+      "goldenLetter": "Dear FOI Team,\n\nFreedom of Information request\n\nI am making this request under the Freedom of Information Act 2000.\n\nPlease provide the following recorded information held by Example Council:\nHousing repair policy documents from 2024 to 2026\n\nScope and format:\nPlease email the documents.\n\nIf any part of the request is unclear, please provide advice and assistance so I can refine it. If you withhold any information, please identify the exemption relied on and explain how it applies.\n\nPlease respond within the statutory time limit. I would prefer correspondence by email at resident@example.com.\n\nYours faithfully,\nA. Resident",
+      "expectFilename": "foi-housing-repair-policy-documents-from-2024-to-2026.txt",
+      "expectFilenamePattern": "^foi-[a-z0-9-]+\\.txt$",
+      "expectTitle": "Freedom of Information request",
+      "expectWindow": "20 working days",
+      "expectTargetDate": "29 June 2026",
+      "contains": [
+        "Freedom of Information Act 2000",
+        "Housing repair policy documents from 2024 to 2026",
+        "Example Council",
+        "statutory time limit"
+      ],
+      "notContains": [
+        "Equality Act 2010",
+        "No date set"
+      ],
+      "handoffContains": [
+        "# Freedom of Information request handoff pack",
+        "Freedom of Information Act 2000",
+        "Response window: 20 working days"
+      ]
+    },
+    {
+      "name": "sar-january-month-clamp",
+      "input": {
+        "requestType": "sar",
+        "recipient": "Data Protection Officer",
+        "issue": "personal data about complaint ABC123",
+        "sentDate": "2026-01-31",
+        "name": "T. Customer",
+        "contact": "email"
+      },
+      "expectFilenamePattern": "^sar-[a-z0-9-]+\\.txt$",
+      "expectWindow": "one month",
+      "expectTargetDate": "28 February 2026",
+      "contains": [
+        "Subject access request",
+        "within one month",
+        "T. Customer"
+      ],
+      "notContains": [
+        "No date set",
+        "2 March 2026"
+      ]
+    },
+    {
+      "name": "complaint-follow-up-without-sent-date",
+      "input": {
+        "requestType": "complaint-follow-up",
+        "recipient": "Complaints Team",
+        "issue": "my council complaint about missed repairs",
+        "sentDate": "",
+        "evidence": "Reference REP-123",
+        "name": "A. Tenant",
+        "contact": "email"
+      },
+      "expectFilenamePattern": "^complaint-follow-up-[a-z0-9-]+\\.txt$",
+      "expectTargetDate": "Set a sent date to calculate a target date",
+      "contains": [
+        "Follow-up on previous request or complaint",
+        "I sent or raised this earlier",
+        "REP-123"
+      ],
+      "notContains": [
+        "No date set"
+      ]
+    },
+    {
+      "name": "blank-inputs-degrade-gracefully",
+      "input": {},
+      "expectFilename": "reasonable-adjustment-university-request-reasonable-adjustment.txt",
+      "expectWindow": "10 working days",
+      "expectTargetDate": "Set a sent date to calculate a target date",
+      "contains": [
+        "Dear Sir or Madam,",
+        "Yours faithfully,\nYour name",
+        "I would prefer correspondence by Your contact details."
+      ],
+      "notContains": [
+        "Dear ,",
+        "undefined",
+        "null",
+        "[object Object]"
+      ]
+    },
+    {
+      "name": "special-characters-stay-plain-text",
+      "input": {
+        "requestType": "reasonable-adjustment",
+        "recipient": "A & B <Team>",
+        "organisationType": "employer",
+        "issueType": "employment",
+        "issue": "<script>alert(\"x\")</script> & \"quoted\"",
+        "needs": "Line one\nLine two",
+        "impact": "Barrier one\nBarrier two",
+        "name": "A. <Student>",
+        "contact": "email"
+      },
+      "expectFilenamePattern": "^reasonable-adjustment-employer-employment-[a-z0-9-]+\\.txt$",
+      "contains": [
+        "Dear A & B <Team>,",
+        "<script>alert(\"x\")</script> & \"quoted\"",
+        "The barrier is:\nBarrier one\nBarrier two",
+        "The adjustments I am requesting are:\nLine one\nLine two",
+        "Yours faithfully,\nA. <Student>"
+      ],
+      "notContains": [
+        "&amp;",
+        "&lt;",
+        "&gt;"
+      ]
+    },
+    {
+      "name": "unknown-tokens-stay-literal",
+      "input": {
+        "requestType": "reasonable-adjustment",
+        "recipient": "HR Team",
+        "organisationType": "employer",
+        "issueType": "employment",
+        "issue": "rota change (case {{case-ref}}) under policy [REF-42]",
+        "needs": "written rota 2 weeks ahead",
+        "name": "A. Worker",
+        "contact": "email"
+      },
+      "allowUnfilledTokens": true,
+      "contains": [
+        "case {{case-ref}}",
+        "policy [REF-42]",
+        "written rota 2 weeks ahead"
+      ],
+      "notContains": [
+        "undefined",
+        "null"
+      ]
+    },
+    {
+      "name": "unknown-request-type-falls-back-to-adjustment",
+      "input": {
+        "requestType": "bogus-type",
+        "recipient": "",
+        "issue": "",
+        "sentDate": "2026-06-01",
+        "name": "A. Student",
+        "contact": "email"
+      },
+      "expectFilename": "reasonable-adjustment-university-request-reasonable-adjustment.txt",
+      "expectTitle": "Reasonable adjustment request for University or college",
+      "expectWindow": "10 working days",
+      "expectTargetDate": "15 June 2026",
+      "contains": [
+        "Dear Sir or Madam,",
+        "Equality Act 2010",
+        "Yours faithfully,\nA. Student"
+      ]
+    }
+  ]
+}
